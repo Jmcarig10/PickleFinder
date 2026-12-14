@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pickle Finder - Discover Pickleball Courts & Coaches</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/min.css">
+  <style>
+    :root {
+      --dfg: #102F25;      /* Dark Forest Green */
+      --dg: #174C3C;       /* Deep Green */
+      --el: #D7F45B;       /* Electric Lime */
+      --cw: #F7F8F0;       /* Cream White */
+      --ss: #A8C5A0;       /* Soft Sage */
+      --dt: #202A24;       /* Dark Text */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--dt);
+      background: var(--cw);
+      overflow-x: hidden;
+    }
+
+    /* --- Navigation --- */
+    .nav-bar {
+      background: linear-gradient(135deg, var(--dfg), var(--dg));
+      padding: 1.2rem 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+    }
+
+    .nav-bar.scrolled {
+      padding: 0.8rem 0;
+      background: linear-gradient(135deg, var(--dg), var(--dfg));
+    }
+
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--el), var(--ss));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-link {
+      color: var(--cw) !important;
+      font-weight: 500;
+      margin-left: 1.5rem;
+      transition: color 0.3s ease, transform 0.3s ease;
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -4px;
+      left: 0;
+      background: var(--el);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--el) !important;
+      transform: translateY(-2px);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .nav-btn {
+      background: var(--el);
+      color: var(--dfg);
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-weight: 600;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-left: 1rem;
+    }
+
+    .nav-btn:hover {
+      background: var(--dfg);
+      color: var(--el);
+      transform: translateY(-1px) scale(1.05);
+      box-shadow: 0 4px 12px rgba(215, 244, 91, 0.3);
+    }
+
+    /* --- Hero Section --- */
+    .hero {
+      height: 100vh;
+      min-height: 600px;
+      background: linear-gradient(135deg, var(--dg), var(--dfg));
+      color: var(--cw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-top: 56px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(215,244,91,0.15) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: float 20s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateY(-30px); }
+    }
+
+    .hero .shadow {
+      text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+
+    .hero-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 4.5rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--el), var(--ss));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideDown 1s ease-out;
+    }
+
+    .hero-subheading {
+      font-size: 1.4rem;
+      opacity: 0.8;
+      max-width: 700px;
+      margin: 0 auto;
+      animation: fadeSlideUp 1s ease-out 0.3s both;
+    }
+
+    .hero-btn {
+      background: var(--el);
+      color: var(--dfg);
+      border: none;
+      padding: 1rem 2.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      margin-top: 2rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .hero-btn:hover::before {
+      left: 100%;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 10px 30px rgba(215, 244, 91, 0.4);
+      color: var(--dfg);
+    }
+
+    .hero-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- Sections --- */
+    .section {
+      padding: 6rem 0;
+    }
+
+    .section-bg {
+      background: linear-gradient(180deg, var(--cw), var(--ss));
+    }
+
+    .section-dark {
+      background: linear-gradient(180deg, var(--dfg), var(--dg));
+      color: var(--cw);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--el), var(--ss));
+      margin: 1rem auto 0;
+      display: block;
+    }
+
+    /* --- Cards --- */
+    .card {
+      border: none;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      background: var(--cw);
+      color: var(--dt);
+    }
+
+    .card:hover {
+      transform: translateY(-15px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    }
+
+    .card-img-wrapper {
+      height: 200px;
+      background: linear-gradient(135deg, var(--dg), var(--dfg));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--el);
+      font-size: 1.2rem;
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-text {
+      color: var(--ss);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* --- Buttons --- */
+    .btn-custom {
+      background: linear-gradient(135deg, var(--dg), var(--dfg));
+      color: var(--cw);
+      border: none;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-custom::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn-custom:hover::after {
+      left: 100%;
+    }
+
+    .btn-custom:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 25px rgba(23, 76, 60, 0.4);
+    }
+
+    .btn-custom:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(215, 244, 91, 0.3);
+    }
+
+    .btn-custom:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-lime {
+      background: var(--el);
+      color: var(--dfg);
+      border: none;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-lime:hover {
+      background: var(--dfg);
+      color: var(--el);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(215, 244, 91, 0.3);
+    }
+
+    /* --- Search Boxes --- */
+    .search-box {
+      background: var(--cw);
+      border-radius: 50px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      border: 2px solid var(--ss);
+      transition: all 0.3s ease;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--el);
+      box-shadow: 0 0 0 6px rgba(215, 244, 91, 0.15);
+    }
+
+    .search-box input {
+      border: none;
+      font-size: 1rem;
+      width: 100%;
+      background: transparent;
+      padding: 0.5rem 0;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      background: transparent;
+    }
+
+    /* --- Court/Coach Cards --- */
+    .court-card, .coach-card {
+      background: var(--cw);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      margin-bottom: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .court-card:hover, .coach-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+    }
+
+    .court-img, .coach-img {
+      height: 180px;
+      background: linear-gradient(135deg, var(--dg), var(--dfg));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--el);
+      font-size: 1rem;
+    }
+
+    .court-footer, .coach-footer {
+      padding: 1rem 1.5rem;
+      background: var(--ss);
+      color: var(--dfg);
+    }
+
+    .court-footer small, .coach-footer small {
+      font-size: 0.8rem;
+    }
+
+    /* --- Form Styles --- */
+    .form-label {
+      font-weight: 500;
+      color: var(--dfg);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .form-control {
+      background: var(--ss);
+      border: 2px solid var(--ss);
+      border-radius: 50px;
+      padding: 0.8rem 1.2rem;
+      font-size: 1rem;
+      color: var(--dt);
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .form-control:focus {
+      border-color: var(--el);
+      background: var(--cw);
+      box-shadow: 0 0 0 4px rgba(215, 244, 91, 0.15);
+      color: var(--dfg);
+    }
+
+    .form-control::placeholder {
+      color: var(--ss);
+    }
+
+    .form-control.error {
+      border-color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.1);
+    }
+
+    .alert {
+      background: rgba(215, 244, 91, 0.2);
+      border: 1px solid var(--el);
+      color: var(--dfg);
+      padding: 0.8rem 1.2rem;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+    }
+
+    /* --- Footer --- */
+    .footer {
+      background: var(--dfg);
+      color: var(--cw);
+      padding: 4rem 0 1rem;
+    }
+
+    .footer a {
+      color: var(--el);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer a:hover {
+      color: var(--ss);
+    }
+
+    .footer .footer-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+      .hero-heading {
+        font-size: 3rem;
+      }
+      
+      .section-title {
+        font-size: 2.2rem;
+      }
+    }
+
+    /* --- Reduced Motion --- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav-bar" id="navBar">
+    <div class="container">
+      <a href="#" class="nav-brand">PICKLE FINDER</a>
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/dashboard" class="nav-link" style="display:none;">Dashboard</a>
+        <a href="/login" class="nav-link" style="display:none;">Login</a>
+        <button class="nav-btn" id="authBtn">Login</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div>
+      <h1 class="hero-heading shadow">YOUR NEXT GAME STARTS HERE.</h1>
+      <p class="hero-subheading">Discover pickleball courts, find certified coaches, and connect with fellow players in your area.</p>
+      <button class="hero-btn" onclick="window.location.href='/login'">Get Started</button>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="section section-bg">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4 text-center">
+          <div class="card">
+            <div class="card-img-wrapper">
+              <i class="fas fa-court-yard fa-2x"></i>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Court Finder</h3>
+              <p class="card-text">Search and discover pickleball courts near you with detailed information about surface, capacity, and amenities.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 text-center">
+          <div class="card">
+            <div class="card-img-wrapper">
+              <i class="fas fa-user-tie fa-2x"></i>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Coach Discovery</h3>
+              <p class="card-text">Find certified pickleball coaches and book training sessions to improve your game.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 text-center">
+          <div class="card">
+            <div class="card-img-wrapper">
+              <i class="fas fa-users fa-2x"></i>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Player Community</h3>
+              <p class="card-text">Connect with other pickleball players and organize games in your area.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="section section-dark text-white">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <h2>Ready to Play?</h2>
+          <p>Join thousands of pickleball enthusiasts finding courts and coaches daily.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <button class="btn btn-lime" onclick="window.location.href='/register'">Create Free Account</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5 class="footer-title">PICKLE FINDER</h5>
+          <p>Your complete platform for discovering pickleball courts and coaches.</p>
+        </div>
+        <div class="col-md-2">
+          <h5 class="footer-title">Company</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">About</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="col-md-2">
+          <h5 class="footer-title">Product</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">Court Finder</a></li>
+            <li><a href="#">Coach Discovery</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5 class="footer-title">Connect</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">Twitter</a></li>
+            <li><a href="#">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-3">
+        <small>&copy; 2024 PICKLE FINDER. All rights reserved.</small>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+  <script>
+    // Navbar scroll effect
+    const navBar = document.getElementById('navBar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navBar.classList.add('scrolled');
+      } else {
+        navBar.classList.remove('scrolled');
+      }
+    });
+
+    // Auth button click
+    const authBtn = document.getElementById('authBtn');
+    if (authBtn) {
+      authBtn.addEventListener('click', () => {
+        window.location.href = '/login';
+      });
+    }
+
+    // Mobile menu (simple)
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        // Close mobile menu if open
+        const bsCollapse = new bootstrap.Collapse(document.querySelector('.bs-collapse'));
+        if (bsCollapse) bsCollapse.hide();
+      });
+    });
+
+    // Search form submissions
+    const registerForm = document.querySelector('#registerForm');
+    if (registerForm) {
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = registerForm.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Registering...';
+        
+        const formData = {
+          username: registerForm.username.value,
+          password: registerForm.password.value,
+          firstname: registerForm.firstname.value,
+          lastname: registerForm.lastname.value,
+          address: registerForm.address.value
+        };
+
+        try {
+          const response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          });
+          const data = await response.json();
+          
+          if (response.ok) {
+            alert(data.message || 'Registration successful!');
+            window.location.href = '/login';
+          } else {
+            alert(data.message || 'Registration failed');
+          }
+        } catch (error) {
+          alert('Error connecting to server');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Register';
+        }
+      });
+    }
+
+    // Login form
+    const loginForm = document.querySelector('#loginForm');
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = loginForm.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Logging in...';
+        
+        const formData = {
+          username: loginForm.username.value,
+          password: loginForm.password.value
+        };
+
+        try {
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          });
+          const data = await response.json();
+          
+          if (response.ok) {
+            localStorage.setItem('token', data.token);
+            window.location.href = '/dashboard';
+          } else {
+            alert(data.message || 'Login failed');
+          }
+        } catch (error) {
+          alert('Error connecting to server');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Login';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

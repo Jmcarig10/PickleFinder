@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pickle Finder - Court Finder</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/min.css">
+  <style>
+    :root {
+      --dfg: #102F25;
+      --dg: #174C3C;
+      --el: #D7F45B;
+      --cw: #F7F8F0;
+      --ss: #A8C5A0;
+      --dt: #202A24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--dt);
+      background: var(--cw);
+    }
+
+    .nav-bar {
+      background: var(--dfg);
+      padding: 1rem 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-bar .brand {
+      color: var(--cw);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .nav-bar .links a {
+      color: var(--cw);
+      margin-left: 1rem;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-bar .links a:hover {
+      color: var(--el);
+    }
+
+    .search-section {
+      padding-top: 100px;
+      padding-bottom: 4rem;
+    }
+
+    .search-card {
+      background: var(--cw);
+      border-radius: 30px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      border: 2px solid var(--ss);
+      transition: all 0.3s ease;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .search-card:hover {
+      border-color: var(--el);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .search-card h2 {
+      color: var(--dfg);
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .search-card p {
+      color: var(--ss);
+      margin-bottom: 1.5rem;
+    }
+
+    .search-card input {
+      width: 100%;
+      padding: 0.8rem 1.2rem;
+      background: var(--ss);
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      color: var(--dfg);
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .search-card input:focus {
+      outline: none;
+      background: var(--cw);
+      box-shadow: 0 0 0 4px rgba(215, 244, 91, 0.15);
+    }
+
+    .search-card .btn {
+      background: linear-gradient(135deg, var(--dg), var(--dfg));
+      color: var(--cw);
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 30px;
+      font-weight: 600;
+      width: 100%;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .search-card .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(23, 76, 60, 0.3);
+    }
+
+    .courts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .court-card {
+      background: var(--cw);
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .court-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+
+    .court-img {
+      height: 180px;
+      background: linear-gradient(135deg, var(--dg), var(--dfg));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--el);
+      font-size: 1rem;
+    }
+
+    .court-content {
+      padding: 1.5rem;
+      flex: 1;
+    }
+
+    .court-content h3 {
+      color: var(--dfg);
+      font-size: 1.1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .court-content p {
+      color: var(--ss);
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .court-content span {
+      color: var(--ss);
+      font-size: 0.75rem;
+      display: block;
+      margin-top: 0.5rem;
+    }
+
+    .no-courts {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--ss);
+    }
+
+    @media (max-width: 768px) {
+      .search-section {
+        padding-top: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav-bar">
+    <div class="container">
+      <a href="#" class="brand">PICKLE FINDER</a>
+      <div class="links">
+        <a href="/"><i class="fas fa-home me-2"></i>Home</a>
+        <a href="/login" style="display:inline;">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Court Search Section -->
+  <section class="search-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+          <div class="search-card">
+            <h2><i class="fas fa-court-yard me-2"></i>Find Pickleball Courts</h2>
+            <input type="text" id="courtLocation" class="form-control" placeholder="Enter location, city, or zip code">
+            <button class="btn" onclick="searchCourts()">Search Courts</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Courts Grid -->
+  <section class="py-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <h2 class="text-center mb-4" style="color: var(--dfg);">Available Pickleball Courts</h2>
+          <div id="courtsGrid" class="courts-grid">
+            <div class="no-courts">
+              <i class="fas fa-tennis-ball fa-3x mb-3" style="color: var(--ss);"></i>
+              <p>No courts found. Try a different location.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function searchCourts() {
+      const location = document.getElementById('courtLocation').value.trim();
+      if (!location) {
+        alert('Please enter a location.');
+        return;
+      }
+
+      const grid = document.getElementById('courtsGrid');
+      grid.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+
+      fetch(`/api/courts/search?location=${encodeURIComponent(location)}`)
+        .then(response => response.json())
+        .then(data => {
+          renderCourts(data);
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          grid.innerHTML = '<div class="col-12 text-center py-5 text-danger">Error loading courts. Please try again.</div>';
+        });
+    }
+
+    function renderCourts(courts) {
+      const grid = document.getElementById('courtsGrid');
+      
+      if (!courts || courts.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center py-5"><i class="fas fa-tennis-ball fa-3x mb-3" style="color: var(--ss);"></i><p>No courts found. Try a different location.</p></div>';
+        return;
+      }
+
+      let html = '';
+      courts.forEach(court => {
+        html += `
+          <div class="court-card">
+            <div class="court-img">
+              <i class="fas fa-tennis-ball"></i>
+            </div>
+            <div class="court-content">
+              <h3>${court.name || 'Pickleball Court'}</h3>
+              <p>${court.city}, ${court.state || 'N/A'}</p>
+              <p>
+                <span><i class="fas fa-map-marker-alt me-1"></i>${court.address || 'Address not available'}</span>
+                <span><i class="fas fa-user-friends me-1"></i>${court.capacity || 'Players welcome'}</span>
+              </p>
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      fetch('/api/auth/status')
+        .then(response => response.json())
+        .then(data => {
+          // User auth status
+        });
+    });
+  </script>
+
+</body>
+</html>
